@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { problems, users } from "@/lib/mock-data";
@@ -5,6 +8,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare, PlusCircle, Users as UsersIcon } from "lucide-react";
 import Link from "next/link";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { CreateProblemForm } from './CreateProblemForm';
 
 function ProblemCard({ problem }: { problem: typeof problems[0] }) {
     const author = users.find(u => u.id === problem.authorId);
@@ -57,6 +69,8 @@ function ProblemCard({ problem }: { problem: typeof problems[0] }) {
 
 
 export default function ProblemsPage() {
+    const [open, setOpen] = useState(false);
+
     return (
         <div className="space-y-6">
              <div className="flex items-center justify-between">
@@ -64,17 +78,26 @@ export default function ProblemsPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Problem Statements</h1>
                     <p className="text-muted-foreground">Find interesting challenges to solve or post your own.</p>
                 </div>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Post New Problem
-                </Button>
+                <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Post New Problem
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[625px]">
+                        <DialogHeader>
+                            <DialogTitle>Post a New Problem</DialogTitle>
+                            <DialogDescription>
+                                Share a challenge you're facing and collaborate with others to find a solution.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <CreateProblemForm setOpen={setOpen} />
+                    </DialogContent>
+                </Dialog>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {problems.map(problem => (
-                    <ProblemCard key={problem.id} problem={problem} />
-                ))}
-                 {/* Adding pilot projects to the list as they are also problems */}
                 {problems.map(problem => (
                     <ProblemCard key={problem.id} problem={problem} />
                 ))}
