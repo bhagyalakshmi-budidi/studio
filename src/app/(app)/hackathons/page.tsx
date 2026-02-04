@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { hackathons } from "@/lib/mock-data";
@@ -6,8 +9,19 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, PlusCircle, Trophy } from "lucide-react";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { CreateHackathonForm } from './CreateHackathonForm';
 
 export default function HackathonsPage() {
+    const [open, setOpen] = useState(false);
+
     return (
         <div className="space-y-6">
              <div className="flex items-center justify-between">
@@ -16,10 +30,23 @@ export default function HackathonsPage() {
                     <p className="text-muted-foreground">Compete, innovate, and win prizes.</p>
                 </div>
                 {/* This would be restricted to admins in a real app */}
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Create Hackathon
-                </Button>
+                <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Create Hackathon
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[625px]">
+                        <DialogHeader>
+                            <DialogTitle>Create a New Hackathon</DialogTitle>
+                            <DialogDescription>
+                                Set up a new competition for the community to participate in.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <CreateHackathonForm setOpen={setOpen} />
+                    </DialogContent>
+                </Dialog>
             </div>
 
             <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">

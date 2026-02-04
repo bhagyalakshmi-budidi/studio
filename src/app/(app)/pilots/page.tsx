@@ -1,15 +1,28 @@
+'use client';
+
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { pilotProjects, users } from "@/lib/mock-data";
-import Image from 'next/image';
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Rocket, PlusCircle, Users as UsersIcon } from "lucide-react";
 import { StatusIndicator } from "@/components/shared/StatusIndicator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { CreatePilotProjectForm } from './CreatePilotProjectForm';
 
 export default function PilotProjectsPage() {
+    const [open, setOpen] = useState(false);
+
     return (
         <div className="space-y-6">
              <div className="flex items-center justify-between">
@@ -17,15 +30,27 @@ export default function PilotProjectsPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Pilot Projects</h1>
                     <p className="text-muted-foreground">Real-world ideas in motion. Track their progress from concept to reality.</p>
                 </div>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Start a Pilot Project
-                </Button>
+                <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Start a Pilot Project
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[625px]">
+                        <DialogHeader>
+                            <DialogTitle>Start a New Pilot Project</DialogTitle>
+                            <DialogDescription>
+                                Share an idea you want to build and find collaborators.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <CreatePilotProjectForm setOpen={setOpen} />
+                    </DialogContent>
+                </Dialog>
             </div>
 
             <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
                 {pilotProjects.map((project, index) => {
-                    const image = PlaceHolderImages.find(img => img.id === `pilot${index + 1}`);
                     const author = users.find(u => u.id === project.authorId);
                     
                     return (
