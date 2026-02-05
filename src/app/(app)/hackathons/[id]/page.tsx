@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from 'react';
 import { notFound } from 'next/navigation';
 import { hackathons, users } from '@/lib/mock-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,8 +11,19 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Calendar, Users as UsersIcon, Trophy, Scale, CheckCircle, Rocket } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { RegisterTeamForm } from './RegisterTeamForm';
+
 
 export default function HackathonDetailPage({ params }: { params: { id: string } }) {
+    const [open, setOpen] = useState(false);
     const hackathon = hackathons.find(h => h.id === params.id);
 
     if (!hackathon) {
@@ -130,10 +144,23 @@ export default function HackathonDetailPage({ params }: { params: { id: string }
                             </div>
                         </CardContent>
                     </Card>
-                    <Button size="lg" className="w-full">
-                        <Rocket className="mr-2 h-5 w-5" />
-                        Register Your Team
-                    </Button>
+                    <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogTrigger asChild>
+                            <Button size="lg" className="w-full">
+                                <Rocket className="mr-2 h-5 w-5" />
+                                Register Your Team
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>Register for {hackathon.title}</DialogTitle>
+                                <DialogDescription>
+                                    Create your team to start competing. Good luck!
+                                </DialogDescription>
+                            </DialogHeader>
+                            <RegisterTeamForm setOpen={setOpen} />
+                        </DialogContent>
+                    </Dialog>
                 </div>
             </div>
         </div>
