@@ -2,15 +2,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { problems, users } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
-import { User, Code, Send, Users as UsersIcon, Link as LinkIcon } from "lucide-react";
+import { problems, users, pilotProjects } from "@/lib/mock-data";
+import { Code, Send, Users as UsersIcon, Link as LinkIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StatusIndicator } from "@/components/shared/StatusIndicator";
+import type { PilotProject, Problem } from "@/lib/types";
 
-const DiscussionThread = ({ problem }: { problem: typeof problems[0] }) => {
+const DiscussionThread = ({ problem }: { problem: Problem | PilotProject }) => {
     return (
         <Card>
             <CardHeader>
@@ -63,7 +63,7 @@ const DiscussionThread = ({ problem }: { problem: typeof problems[0] }) => {
     )
 }
 
-const InterestedUsers = ({ problem }: { problem: typeof problems[0] }) => {
+const InterestedUsers = ({ problem }: { problem: Problem | PilotProject }) => {
     return (
          <Card>
             <CardHeader>
@@ -100,8 +100,16 @@ const InterestedUsers = ({ problem }: { problem: typeof problems[0] }) => {
     )
 }
 
+function isPilot(item: Problem | PilotProject): item is PilotProject {
+    // A simple way to check if it's a pilot project from our mock data.
+    return pilotProjects.some(p => p.id === item.id);
+}
+
+
 export default function ProblemDetailPage({ params }: { params: { id: string } }) {
-    const problem = problems.find(p => p.id === params.id);
+    const allItems: (Problem | PilotProject)[] = [...problems, ...pilotProjects];
+    const problem = allItems.find(p => p.id === params.id);
+    
     if (!problem) {
         notFound();
     }
@@ -112,16 +120,31 @@ export default function ProblemDetailPage({ params }: { params: { id: string } }
             <div className="lg:col-span-2 space-y-8">
                 <Card>
                     <CardHeader>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Avatar className="h-8 w-8">
-                                <AvatarImage src={author?.avatarUrl} />
-                                <AvatarFallback>{author?.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                Posted by <span className="font-semibold text-foreground">{author?.name}</span>
-                                <span className="mx-2">&middot;</span>
-                                <span>{new Date(problem.createdAt).toLocaleDateString()}</span>
+                        <div className="flex items-center justify-between">
+                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Avatar className="h-8 w-8">
+                                    <AvatarImage src={author?.avatarUrl} />
+                                    <AvatarFallback>{author?.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    Posted by <span className="font-semibold text-foreground">{author?.name}</span>
+                                    <span className="mx-2">&middot;</span>
+                                    <span>{new Date(problem.createdAt).toLocaleDateString()}</span>
+                                </div>
                             </div>
+                            {problem.status && (
+                                <div className="flex items-center">
+                                    {isPilot(problem) ? (
+                                        <StatusIndicator status={problem.status as PilotProject['status']} />
+                                    ) : (
+                                        <Badge variant={
+                                            problem.status === 'In Progress' ? 'secondary' :
+                                            problem.status === 'Recruiting Members' ? 'accent' :
+                                            'outline'
+                                        }>{problem.status}</Badge>
+                                    )}
+                                </div>
+                            )}
                         </div>
                         <h1 className="text-3xl font-bold tracking-tight pt-2">{problem.title}</h1>
                         <div className="flex flex-wrap gap-2 pt-2">
