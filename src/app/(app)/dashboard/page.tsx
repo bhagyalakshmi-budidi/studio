@@ -19,6 +19,14 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
   ArrowRight,
   MessageSquare,
   Users as UsersIcon,
@@ -28,6 +36,8 @@ import {
   Bell,
   UserPlus,
   MessageSquarePlus,
+  Circle,
+  CheckCircle,
 } from "lucide-react";
 import { StatusIndicator } from "@/components/shared/StatusIndicator";
 import type { Problem, PilotProject, RecentActivity } from "@/lib/types";
@@ -36,21 +46,25 @@ const quickStats = [
   {
     title: "Total Projects",
     value: "5",
+    description: "Projects you've posted or are a member of.",
     icon: <FolderKanban className="h-6 w-6 text-muted-foreground" />,
   },
   {
     title: "Teams Joined",
     value: "3",
+    description: "Teams you are currently collaborating with.",
     icon: <UsersIcon className="h-6 w-6 text-muted-foreground" />,
   },
   {
     title: "Active Tasks",
     value: "8",
+    description: "Tasks assigned to you across all projects.",
     icon: <ListChecks className="h-6 w-6 text-muted-foreground" />,
   },
   {
     title: "Upcoming Deadlines",
     value: "2",
+    description: "Deadlines for your projects.",
     icon: <CalendarClock className="h-6 w-6 text-muted-foreground" />,
   },
 ];
@@ -60,6 +74,22 @@ const activityIcon: Record<RecentActivity["type"], React.ReactNode> = {
   join: <UserPlus className="h-4 w-4" />,
   status: <Bell className="h-4 w-4" />,
 };
+
+const mockActiveTasks = [
+    { id: 'task1', title: 'Implement login page UI', project: 'Campus Navigation App', status: 'In Progress' },
+    { id: 'task2', title: 'Setup database schema for users', project: 'Campus Navigation App', status: 'Todo' },
+    { id: 'task3', title: 'Test BLE beacon integration', project: 'Campus Navigation App', status: 'In Progress' },
+    { id: 'task4', title: 'Design the hardware casing', project: 'IoT-based Smart Waste Management', status: 'Completed' },
+    { id: 'task5', title: 'Develop sensor data endpoint', project: 'IoT-based Smart Waste Management', status: 'In Progress' },
+    { id: 'task6', title: 'Optimize collection route algorithm', project: 'IoT-based Smart Waste Management', status: 'Todo' },
+    { id: 'task7', title: 'Initial UI mockups', project: 'Gamified Learning Platform', status: 'Completed' },
+    { id: 'task8', title: 'Write problem statement for frontend', project: 'Gamified Learning Platform', status: 'In Progress' },
+];
+
+const mockUpcomingDeadlines = [
+    { id: 'deadline1', title: 'Prototype submission', project: 'Campus Navigation App', due: 'in 3 days' },
+    { id: 'deadline2', title: 'Internal design review', project: 'IoT-based Smart Waste Management', due: 'in 1 week' },
+];
 
 export default function DashboardPage() {
   const userProblems = problems.filter((p) => p.authorId === currentUser.id);
@@ -72,6 +102,92 @@ export default function DashboardPage() {
   const userTeams = uniqueProjects.filter((p) =>
     p.team.some((m) => m.userId === currentUser.id)
   );
+
+  const renderDialogContent = (statTitle: string) => {
+    switch (statTitle) {
+      case "Total Projects":
+        return (
+          <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+            <div>
+              <h3 className="font-semibold mb-2">My Posted Problems ({userProblems.length})</h3>
+              <div className="space-y-3">
+                {userProblems.map(project => (
+                  <div key={project.id} className="flex items-center justify-between p-3 rounded-md bg-muted">
+                    <Link href={`/problems/${project.id}`} className="font-semibold hover:underline flex-1 truncate">
+                      {project.title}
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+             <div>
+              <h3 className="font-semibold mb-2">My Teams ({userTeams.length})</h3>
+              <div className="space-y-3">
+                {userTeams.map(project => (
+                  <div key={project.id} className="flex items-center justify-between p-3 rounded-md bg-muted">
+                    <Link href={`/problems/${project.id}`} className="font-semibold hover:underline flex-1 truncate">
+                      {project.title}
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      case "Teams Joined":
+        return (
+          <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+            {userTeams.map(project => (
+              <div key={project.id} className="flex items-center justify-between p-3 rounded-md bg-muted">
+                <Link href={`/problems/${project.id}`} className="font-semibold hover:underline flex-1 truncate">
+                  {project.title}
+                </Link>
+                 {(project as PilotProject).status && ["Idea", "Prototype", "Completed", "In Progress"].includes((project as PilotProject).status) ? (
+                  <StatusIndicator status={(project as PilotProject).status} />
+                ) : (
+                  <Badge variant={ (project as Problem).status === "In Progress" ? "secondary" : (project as Problem).status === "Recruiting Members" ? "accent" : "outline" }>
+                    {(project as Problem).status}
+                  </Badge>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      case "Active Tasks":
+        return (
+          <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+            {mockActiveTasks.map(task => (
+              <div key={task.id} className="p-3 rounded-md bg-muted">
+                <div className="flex items-center justify-between">
+                    <p className="font-semibold">{task.title}</p>
+                    <Badge variant={task.status === 'Completed' ? 'secondary' : task.status === 'In Progress' ? 'accent' : 'outline'}>
+                        {task.status === 'Completed' ? <CheckCircle className="h-3 w-3 mr-1" /> : task.status === 'In Progress' ? <Circle className="h-3 w-3 mr-1 animate-pulse" /> : <Circle className="h-3 w-3 mr-1" />}
+                        {task.status}
+                    </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">{task.project}</p>
+              </div>
+            ))}
+          </div>
+        );
+      case "Upcoming Deadlines":
+         return (
+          <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+            {mockUpcomingDeadlines.map(deadline => (
+              <div key={deadline.id} className="flex items-center justify-between p-3 rounded-md bg-muted">
+                <div>
+                  <p className="font-semibold">{deadline.title}</p>
+                  <p className="text-sm text-muted-foreground">{deadline.project}</p>
+                </div>
+                <Badge variant="destructive">{deadline.due}</Badge>
+              </div>
+            ))}
+          </div>
+        );
+      default:
+        return <p className="text-muted-foreground">Detailed information is not available for this metric.</p>;
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -87,17 +203,28 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {quickStats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                {stat.title}
-              </CardTitle>
-              {stat.icon}
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-            </CardContent>
-          </Card>
+            <Dialog key={stat.title}>
+                <DialogTrigger asChild>
+                    <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">
+                            {stat.title}
+                        </CardTitle>
+                        {stat.icon}
+                        </CardHeader>
+                        <CardContent>
+                        <div className="text-2xl font-bold">{stat.value}</div>
+                        </CardContent>
+                    </Card>
+                </DialogTrigger>
+                 <DialogContent className="sm:max-w-[625px]">
+                    <DialogHeader>
+                        <DialogTitle>{stat.title}</DialogTitle>
+                        <DialogDescription>{stat.description}</DialogDescription>
+                    </DialogHeader>
+                    {renderDialogContent(stat.title)}
+                </DialogContent>
+            </Dialog>
         ))}
       </div>
 
@@ -323,5 +450,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
