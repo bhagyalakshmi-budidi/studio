@@ -22,9 +22,9 @@ import {
 import { RegisterTeamForm } from './RegisterTeamForm';
 
 
-export default function HackathonDetailPage({ params }: { params: { id: string } }) {
+export default function HackathonDetailPage({ params: { id } }: { params: { id: string } }) {
     const [open, setOpen] = useState(false);
-    const hackathon = hackathons.find(h => h.id === params.id);
+    const hackathon = hackathons.find(h => h.id === id);
 
     if (!hackathon) {
         notFound();
