@@ -231,6 +231,37 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Accessibility Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Accessibility</CardTitle>
+          <CardDescription>
+            Customize the appearance of the application. (UI prototype only).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium">High Contrast Mode</p>
+              <p className="text-sm text-muted-foreground">
+                Increase the contrast between text and backgrounds.
+              </p>
+            </div>
+            <Switch />
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium">Large Text</p>
+              <p className="text-sm text-muted-foreground">
+                Increase the font size for better readability.
+              </p>
+            </div>
+            <Switch />
+          </div>
+        </CardContent>
+      </Card>
+
        {/* Privacy & Security */}
       <Card>
         <CardHeader>
@@ -280,7 +311,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex justify-between">
                 <span>Version</span>
-                <span>1.0.0 (Prototype)</span>
+                <span>1.1.0 (Prototype)</span>
             </div>
             <div className="flex justify-between">
                 <span>Contact Support</span>

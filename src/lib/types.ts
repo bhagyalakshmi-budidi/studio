@@ -34,6 +34,7 @@ export type Problem = {
   discussion: Comment[];
   team: TeamMember[];
   interested: string[]; // User IDs
+  status?: 'Active' | 'Recruiting Members' | 'In Progress';
 };
 
 export type Hackathon = {

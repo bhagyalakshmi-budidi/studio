@@ -31,7 +31,7 @@ import { currentUser } from '@/lib/mock-data';
 
 const navItems = [
   { href: '/dashboard', icon: <LayoutDashboard />, label: 'Dashboard' },
-  { href: '/problems', icon: <Lightbulb />, label: 'Problems' },
+  { href: '/problems', icon: <Lightbulb />, label: 'Project Problems' },
   { href: '/hackathons', icon: <Trophy />, label: 'Hackathons' },
   { href: '/pilots', icon: <Rocket />, label: 'Pilot Projects' },
 ];
@@ -139,6 +139,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
             {children}
         </main>
+        <footer className="border-t py-4 px-6 text-sm text-muted-foreground">
+          <div className="flex items-center justify-between">
+              <p>© 2024 EngiCollab (Prototype v1.1.0)</p>
+              <p className="text-right">Backend services are simulated. Real implementation in a future version.</p>
+          </div>
+        </footer>
       </SidebarInset>
     </SidebarProvider>
   );

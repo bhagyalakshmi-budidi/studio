@@ -5,16 +5,18 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, MessageSquare, Users as UsersIcon } from "lucide-react";
+import { StatusIndicator } from "@/components/shared/StatusIndicator";
+import type { Problem, PilotProject } from "@/lib/types";
 
 export default function DashboardPage() {
     const userProblems = problems.filter(p => p.authorId === currentUser.id);
-    const userTeams = [...problems, ...pilotProjects].filter(p => p.team.some(m => m.userId === currentUser.id));
+    const userTeams = [...new Set([...problems, ...pilotProjects])].filter(p => p.team.some(m => m.userId === currentUser.id));
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Welcome back, {currentUser.name}!</h1>
-        <p className="text-muted-foreground">Here's what's happening in your collaborative space.</p>
+        <p className="text-muted-foreground">EngiCollab helps you connect with students from other disciplines to build amazing things.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -28,8 +30,17 @@ export default function DashboardPage() {
                 <ul className="space-y-4">
                     {userProblems.map(problem => (
                         <li key={problem.id} className="flex items-center justify-between">
-                            <div className="flex flex-col">
-                                <Link href={`/problems/${problem.id}`} className="font-semibold hover:underline">{problem.title}</Link>
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center gap-2">
+                                    <Link href={`/problems/${problem.id}`} className="font-semibold hover:underline">{problem.title}</Link>
+                                    {problem.status && (
+                                        <Badge variant={
+                                            problem.status === 'In Progress' ? 'secondary' :
+                                            problem.status === 'Recruiting Members' ? 'accent' :
+                                            'outline'
+                                        }>{problem.status}</Badge>
+                                    )}
+                                </div>
                                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                                     <div className="flex items-center gap-1"><MessageSquare className="h-3 w-3"/> {problem.discussion.length} comments</div>
                                     <div className="flex items-center gap-1"><UsersIcon className="h-3 w-3"/> {problem.interested.length} interested</div>
@@ -57,7 +68,17 @@ export default function DashboardPage() {
                 <ul className="space-y-4">
                     {userTeams.map(project => (
                         <li key={project.id}>
-                             <Link href={`/problems/${project.id}`} className="font-semibold hover:underline">{project.title}</Link>
+                             <div className="flex justify-between items-start gap-2">
+                                <Link href={`/problems/${project.id}`} className="font-semibold hover:underline flex-1">{project.title}</Link>
+                                {(project as PilotProject).status && ['Idea', 'Prototype', 'Completed'].includes((project as PilotProject).status) ?
+                                    <StatusIndicator status={(project as PilotProject).status} />
+                                    : (project as Problem).status && <Badge variant={
+                                        (project as Problem).status === 'In Progress' ? 'secondary' :
+                                        (project as Problem).status === 'Recruiting Members' ? 'accent' :
+                                        'outline'
+                                    }>{(project as Problem).status}</Badge>
+                                }
+                            </div>
                              <div className="flex items-center space-x-2 mt-2">
                                 {project.team.map(member => {
                                     const user = users.find(u => u.id === member.userId);

@@ -75,7 +75,7 @@ export default function ProblemsPage() {
         <div className="space-y-6">
              <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Problem Statements</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">Project Problems</h1>
                     <p className="text-muted-foreground">Find interesting challenges to solve or post your own.</p>
                 </div>
                 <Dialog open={open} onOpenChange={setOpen}>
