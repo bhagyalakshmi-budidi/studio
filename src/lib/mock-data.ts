@@ -1,4 +1,4 @@
-import type { User, Problem, Hackathon, PilotProject } from '@/lib/types';
+import type { User, Problem, Hackathon, PilotProject, RecentActivity } from '@/lib/types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const findImage = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageUrl || '';
@@ -25,8 +25,8 @@ export const problems: Problem[] = [
       { id: 'c1', authorId: 'user2', content: 'This is a great idea! We could use BLE beacons for indoor navigation.', createdAt: '2024-07-20T11:30:00Z', isCodeSnippet: false },
       { id: 'c2', authorId: 'user4', content: 'For object detection, we could use a lightweight model like MobileNetV2. Here\'s a sample implementation:\n```python\nimport tensorflow as tf\nmodel = tf.keras.applications.MobileNetV2(input_shape=(224, 224, 3), include_top=False)\n```', createdAt: '2024-07-21T09:00:00Z', isCodeSnippet: true },
     ],
-    team: [{ userId: 'user1', role: 'Backend' }],
-    interested: ['user2', 'user4'],
+    team: [{ userId: 'user1', role: 'Backend' }, { userId: 'user2', role: 'Hardware' }],
+    interested: ['user4'],
   },
   {
     id: 'problem2',
@@ -39,7 +39,7 @@ export const problems: Problem[] = [
     discussion: [
        { id: 'c3', authorId: 'user6', content: 'We need to consider the power consumption of the sensors. Solar-powered bins could be an option.', createdAt: '2024-07-20T15:00:00Z', isCodeSnippet: false },
     ],
-    team: [{ userId: 'user2', role: 'Hardware' }, { userId: 'user6', role: 'Hardware' }],
+    team: [{ userId: 'user2', role: 'Hardware' }, { userId: 'user6', role: 'Hardware' }, { userId: 'user4', role: 'ML' }],
     interested: ['user3', 'user5'],
   },
   {
@@ -111,10 +111,51 @@ export const pilotProjects: PilotProject[] = [
     tags: ['Automation', 'Agriculture', 'Hardware'],
     createdAt: '2024-06-15T09:00:00Z',
     discussion: [],
-    team: [],
-    interested: ['user5', 'user6'],
-    status: 'Idea',
+    team: [{ userId: 'user3', role: 'Hardware' }, { userId: 'user5', role: 'Design' }],
+    interested: ['user6'],
+    status: 'Prototype',
   }
 ];
 
+export const recentActivities: RecentActivity[] = [
+    {
+        id: 'activity1',
+        type: 'comment',
+        description: 'Bob Williams commented on "Campus Navigation App..."',
+        time: '2h ago',
+        problemId: 'problem1'
+    },
+    {
+        id: 'activity2',
+        type: 'join',
+        description: 'Diana Miller joined the team for "IoT-based Smart Waste..."',
+        time: '5h ago',
+        problemId: 'problem2'
+    },
+    {
+        id: 'activity3',
+        type: 'status',
+        description: '"Automated Vertical Farming System" moved to Prototype',
+        time: '1d ago',
+        problemId: 'pilot2'
+    },
+    {
+        id: 'activity4',
+        type: 'join',
+        description: 'You joined the team for "IoT-based Smart Waste Management System"',
+        time: '2d ago',
+        problemId: 'problem2'
+    },
+     {
+        id: 'activity5',
+        type: 'comment',
+        description: 'Alice Johnson created a new problem "Gamified Learning..."',
+        time: '3d ago',
+        problemId: 'problem4'
+    },
+];
+
+
 export const currentUser: User = users[0];
+
+    

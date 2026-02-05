@@ -52,3 +52,13 @@ export type Hackathon = {
 export type PilotProject = Problem & {
   status: 'Idea' | 'In Progress' | 'Prototype' | 'Completed';
 };
+
+export type RecentActivity = {
+  id: string;
+  type: 'comment' | 'join' | 'status';
+  description: string;
+  time: string;
+  problemId: string;
+};
+
+    
