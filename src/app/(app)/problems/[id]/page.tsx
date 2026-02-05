@@ -1,14 +1,18 @@
+'use client';
+
+import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { problems, users, pilotProjects } from "@/lib/mock-data";
-import { Code, Send, Users as UsersIcon, Link as LinkIcon } from "lucide-react";
+import { problems, users, pilotProjects, currentUser } from "@/lib/mock-data";
+import { Code, Send, Users as UsersIcon, Link as LinkIcon, Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusIndicator } from "@/components/shared/StatusIndicator";
 import type { PilotProject, Problem } from "@/lib/types";
+import { useToast } from '@/hooks/use-toast';
 
 const DiscussionThread = ({ problem }: { problem: Problem | PilotProject }) => {
     return (
@@ -108,11 +112,36 @@ function isPilot(item: Problem | PilotProject): item is PilotProject {
 
 export default function ProblemDetailPage({ params }: { params: { id: string } }) {
     const allItems: (Problem | PilotProject)[] = [...problems, ...pilotProjects];
-    const problem = allItems.find(p => p.id === params.id);
+    const initialProblem = allItems.find(p => p.id === params.id);
     
+    const [problem, setProblem] = useState(initialProblem);
+    const { toast } = useToast();
+
+    const [isInterested, setIsInterested] = useState(() => {
+        if (!initialProblem) return false;
+        return initialProblem.interested.includes(currentUser.id);
+    });
+
     if (!problem) {
         notFound();
     }
+
+    const handleInterestClick = () => {
+        if (!isInterested) {
+            // This is a simulation. In a real app, this would be a backend call.
+            const updatedInterestedList = [...problem.interested, currentUser.id];
+            const updatedProblem = { ...problem, interested: updatedInterestedList };
+            
+            setProblem(updatedProblem);
+            setIsInterested(true);
+            
+            toast({
+                title: "Interest Registered!",
+                description: "The project owner has been notified. You can see yourself in the 'Interested Members' list.",
+            });
+        }
+    };
+    
     const author = users.find(u => u.id === problem.authorId);
 
     return (
@@ -160,9 +189,18 @@ export default function ProblemDetailPage({ params }: { params: { id: string } }
                 <DiscussionThread problem={problem} />
             </div>
             <div className="space-y-6">
-                <Button size="lg" className="w-full">
-                    <UsersIcon className="mr-2 h-5 w-5" />
-                    I&apos;m Interested / Join Team
+                <Button size="lg" className="w-full" onClick={handleInterestClick} disabled={isInterested}>
+                    {isInterested ? (
+                        <>
+                            <Check className="mr-2 h-5 w-5" />
+                            Interest Registered
+                        </>
+                    ) : (
+                         <>
+                            <UsersIcon className="mr-2 h-5 w-5" />
+                            I&apos;m Interested / Join Team
+                        </>
+                    )}
                 </Button>
                 <InterestedUsers problem={problem} />
             </div>
