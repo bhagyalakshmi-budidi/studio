@@ -110,9 +110,9 @@ function isPilot(item: Problem | PilotProject): item is PilotProject {
 }
 
 
-export default function ProblemDetailPage({ params }: { params: { id: string } }) {
+export default function ProblemDetailPage({ params: { id } }: { params: { id: string } }) {
     const allItems: (Problem | PilotProject)[] = [...problems, ...pilotProjects];
-    const initialProblem = allItems.find(p => p.id === params.id);
+    const initialProblem = allItems.find(p => p.id === id);
     
     const [problem, setProblem] = useState(initialProblem);
     const { toast } = useToast();
