@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { notFound } from 'next/navigation';
 import { hackathons, users } from '@/lib/mock-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +22,8 @@ import {
 import { RegisterTeamForm } from './RegisterTeamForm';
 
 
-export default function HackathonDetailPage({ params: { id } }: { params: { id: string } }) {
+export default function HackathonDetailPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = use(params);
     const [open, setOpen] = useState(false);
     const hackathon = hackathons.find(h => h.id === id);
 

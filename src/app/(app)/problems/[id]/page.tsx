@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,12 +105,12 @@ const InterestedUsers = ({ problem }: { problem: Problem | PilotProject }) => {
 }
 
 function isPilot(item: Problem | PilotProject): item is PilotProject {
-    // A simple way to check if it's a pilot project from our mock data.
     return pilotProjects.some(p => p.id === item.id);
 }
 
 
-export default function ProblemDetailPage({ params: { id } }: { params: { id: string } }) {
+export default function ProblemDetailPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = use(params);
     const allItems: (Problem | PilotProject)[] = [...problems, ...pilotProjects];
     const initialProblem = allItems.find(p => p.id === id);
     
@@ -128,7 +128,6 @@ export default function ProblemDetailPage({ params: { id } }: { params: { id: st
 
     const handleInterestClick = () => {
         if (!isInterested) {
-            // This is a simulation. In a real app, this would be a backend call.
             const updatedInterestedList = [...problem.interested, currentUser.id];
             const updatedProblem = { ...problem, interested: updatedInterestedList };
             
